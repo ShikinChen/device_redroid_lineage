@@ -1,13 +1,18 @@
 diff --git a/gpu_config.sh b/gpu_config.sh
-index f43e935..93a2277 100755
+index f43e935..4154622 100755
 --- a/gpu_config.sh
 +++ b/gpu_config.sh
-@@ -99,7 +99,15 @@ gpu_setup() {
+@@ -98,11 +98,22 @@ gpu_setup() {
+     ## mode=(auto, host, guest)
      ## node=(/dev/dri/renderDxxx)
  
-     mode=$(getprop ro.boot.redroid_gpu_mode guest)
+-    mode=$(getprop ro.boot.redroid_gpu_mode guest)
 -    if [ "$mode" = "host" ]; then
++    mode=$(getprop ro.boot.redroid_gpu_mode)
 +    if [ -f /vendor/lib64/egl/libGLES_mali.so ]; then
++        if [ -z "$mode" ]; then
++            mode=$(getprop ro.vendor.redroid.gpu_mode host)
++        fi
 +        if { [ "$mode" = host ] || [ "$mode" = auto ]; } && [ -c /dev/mali0 ]; then
 +            setprop ro.hardware.egl mali
 +            setprop ro.hardware.vulkan mali
@@ -18,4 +23,8 @@ index f43e935..93a2277 100755
 +    elif [ "$mode" = "host" ]; then
          setup_render_node
          gpu_setup_host
-     elif [ "$mode" = "guest" ]; then
+-    elif [ "$mode" = "guest" ]; then
++    elif [ "${mode:-guest}" = "guest" ]; then
+         gpu_setup_guest
+     elif [ "$mode" = "auto" ]; then
+          echo "use GPU auto mode"

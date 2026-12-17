@@ -29,6 +29,7 @@ while IFS= read -r -d '' project; do
         vendor/redroid) patches=("$port_dir/mali-gpu.patch") ;;
         device/redroid) patches=("$port_dir/mali-gralloc.patch") ;;
         vendor/lineage) patches=("$port_dir/redroid-version.patch") ;;
+        packages/apps/SetupWizard) patches=("$port_dir/redroid-setup-wizard.patch") ;;
         *) patches=("$patch_dir/$project"/*.patch) ;;
     esac
     for patch in "${patches[@]}"; do
@@ -51,7 +52,7 @@ while IFS= read -r -d '' project; do
 done < <({
     cd "$patch_dir"
     find . -type f -name '*.patch' -printf '%h\0' | sed -z 's#^\./##'
-    printf '%s\0' device/redroid vendor/redroid vendor/lineage
+    printf '%s\0' device/redroid vendor/redroid vendor/lineage packages/apps/SetupWizard
 } | sort -zu)
 
 for index in "${!projects[@]}"; do

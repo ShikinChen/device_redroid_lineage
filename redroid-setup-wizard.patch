@@ -1,0 +1,36 @@
+diff --git a/src/org/lineageos/setupwizard/SetupWizardActivity.java b/src/org/lineageos/setupwizard/SetupWizardActivity.java
+index f50fb8a..6f423c4 100644
+--- a/src/org/lineageos/setupwizard/SetupWizardActivity.java
++++ b/src/org/lineageos/setupwizard/SetupWizardActivity.java
+@@ -15,7 +15,10 @@ import static org.lineageos.setupwizard.SetupWizardApp.LOGV;
+ 
+ import android.annotation.Nullable;
+ import android.content.Intent;
++import android.os.Build;
+ import android.os.Bundle;
++import android.os.SystemProperties;
++import android.provider.Settings;
+ import android.util.Log;
+ 
+ import androidx.appcompat.app.AppCompatActivity;
+@@ -36,6 +39,20 @@ public class SetupWizardActivity extends AppCompatActivity {
+             finish();
+             return;
+         }
++        if ("lineage_redroid_mali".equals(Build.PRODUCT) && SetupWizardUtils.isOwner()) {
++            boolean complete = Settings.Secure.getInt(getContentResolver(),
++                    Settings.Secure.USER_SETUP_COMPLETE, 0) != 0;
++            if (complete || !SystemProperties.getBoolean("ro.boot.redroid_setup_wizard", false)) {
++                if (!complete) {
++                    Settings.Global.putInt(getContentResolver(), Settings.Global.DEVICE_PROVISIONED, 1);
++                    Settings.Secure.putInt(getContentResolver(), Settings.Secure.USER_SETUP_COMPLETE, 1);
++                }
++                SetupWizardUtils.disableHome(this);
++                SetupWizardUtils.enableStatusBar();
++                finish();
++                return;
++            }
++        }
+         SetupWizardUtils.enableComponent(this, WizardManager.class);
+         Intent intent = new Intent(ACTION_LOAD);
+         Bundle wizardBundle = new Bundle();
